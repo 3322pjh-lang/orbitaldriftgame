@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b17">
+  <title>Orbital Drift — 아케이드</title>
+  <style>
+:root{color-scheme:dark;--bg:#080b17;--panel:#11192b;--line:#293650;--muted:#91a1bc;--cyan:#62e8ef;--text:#edf5ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#192844 0%,#0b1020 46%,var(--bg) 80%);font-family:Inter,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--text)}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:4px}.shell{width:min(1100px,calc(100% - 40px));margin:0 auto;padding:30px 0 26px}.masthead,.hud,.scores,.status,.controls,.controls>div,.brand,.sound,.eyebrow{display:flex;align-items:center}.masthead,.hud,.status{justify-content:space-between}.masthead{margin-bottom:19px}.brand{gap:12px}.brand-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid #3d6379;border-radius:12px;color:var(--cyan);font-size:31px;background:#14283b;box-shadow:0 0 24px #43ced51c}.brand strong,.brand small{display:block}.brand strong{font-size:19px;letter-spacing:.17em;font-weight:850}.brand small{font-size:9px;letter-spacing:.23em;color:var(--muted);margin-top:3px}.sound{gap:8px;border:1px solid var(--line);border-radius:30px;padding:9px 14px;background:#131c30;color:#bdcce0;font-size:13px}.cabinet{border:1px solid #354561;border-radius:19px;overflow:hidden;background:#11192a;box-shadow:0 22px 65px #0006,0 0 40px #4774ac12}.hud{padding:16px 25px;background:linear-gradient(110deg,#16223a,#11192a);border-bottom:1px solid var(--line)}.scores{gap:30px}.scores span,.lives span{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.06em}.scores b{font:700 23px ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em;display:block;margin-top:2px}.scores>div:nth-child(2) b{color:var(--cyan)}.lives{text-align:right}.lives div{color:#ff6882;font-size:23px;letter-spacing:2px;line-height:1.25;white-space:nowrap}.field{position:relative;overflow:hidden;background:#030610;aspect-ratio:900/620;isolation:isolate}canvas{display:block;width:100%;height:100%}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#04091656;z-index:2}.overlay[hidden]{display:none}.card{width:min(390px,85%);text-align:center;border:1px solid #49617c;border-radius:20px;background:linear-gradient(145deg,#19283ceF,#0d1527f5);padding:28px 22px 26px;box-shadow:0 20px 65px #0009,0 0 45px #54c9ef15;backdrop-filter:blur(8px)}.eyebrow{justify-content:center;gap:7px;color:var(--cyan);font:700 10px ui-monospace,monospace;letter-spacing:.2em}.eyebrow i,.field-tag i,.status i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan)}h1{font-size:clamp(25px,4vw,42px);letter-spacing:-.055em;margin:11px 0 6px;line-height:1.2}.card p{color:#b6c7da;font-size:14px;margin:0 0 20px;line-height:1.6}.card button{border:0;border-radius:10px;background:var(--cyan);color:#07202a;font-weight:800;padding:11px 24px;box-shadow:0 0 22px #62e8ef38}.card button span{margin-left:8px}.field-tag{position:absolute;bottom:13px;left:17px;display:flex;align-items:center;gap:6px;color:#8296b4;font:10px ui-monospace,monospace;letter-spacing:.14em;pointer-events:none}.field-tag i{width:5px;height:5px}.status{padding:11px 22px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}.status span:first-child{display:flex;align-items:center;gap:8px}.status b{color:#cbd9eb;font-weight:650}.status i{width:6px;height:6px}.controls{justify-content:center;gap:27px;padding:19px 0 0;flex-wrap:wrap;color:var(--muted);font-size:13px}.controls>div{gap:9px}kbd{background:#182238;border:1px solid #364760;border-bottom:2px solid #43536a;border-radius:6px;padding:5px 8px;color:#d9e6f7;font:600 12px ui-monospace,monospace}.touch-controls{display:none}.pad{display:grid;grid-template-columns:repeat(3,42px);gap:4px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.touch-controls button{border:1px solid var(--line);background:#19243a;border-radius:8px;padding:8px;touch-action:none}.touch-controls .fire{background:#20636e}@media(pointer:coarse){.touch-controls{display:flex;align-items:center;justify-content:space-between;margin-top:14px}}@media(max-width:600px){.shell{width:calc(100% - 20px);padding:14px 0}.brand strong{font-size:14px}.brand-mark{width:34px;height:34px;font-size:24px}.hud{padding:10px 12px}.scores{gap:12px}.scores b{font-size:17px}.lives div{font-size:17px}.card{padding:14px}.card p{font-size:12px;margin-bottom:10px}.card button{padding:8px 15px}.field-tag{display:none}.controls{gap:9px;font-size:11px}.status{padding:8px 12px}}
+.audio-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sound[aria-pressed="false"]{color:#8290a5;background:#101727}
+.lives div{white-space:normal}
+@media(max-width:600px){.audio-controls{gap:4px}.sound{padding:6px 8px;font-size:11px}.masthead{gap:8px}}
+
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><strong>ORBITAL DRIFT</strong><small>ARCADE SYSTEM / 01</small></div></div>
+      <div class="audio-controls">
+        <button id="music" class="sound" type="button" aria-pressed="true">♫ 음악 켜짐</button>
+        <button id="sound" class="sound" type="button" aria-pressed="true">♪ 효과음 켜짐</button>
+      </div>
+    </header>
+    <section class="cabinet" aria-label="우주 슈팅 게임">
+      <div class="hud">
+        <div class="scores"><div><span>점수</span><b id="score">000000</b></div><div><span>최고 점수</span><b id="best">000000</b></div></div>
+        <div class="lives"><span>생명</span><div id="hearts" aria-label="생명 3개">♥ ♥ ♥</div></div>
+      </div>
+      <div class="field" id="field">
+        <canvas id="game" width="900" height="620" aria-label="우주 게임 화면"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="card">
+            <div class="eyebrow"><i></i> <span id="eyebrow">FLIGHT CONTROL</span></div>
+            <h1 id="title">궤도 방어 작전</h1>
+            <p id="message">500점을 넘으면 보스가 등장합니다. 보스를 격추하고 초록색 생명 아이템을 획득하세요.</p>
+            <button id="action" type="button">출격하기 <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <div class="field-tag" id="sector" aria-hidden="true"><i></i> SECTOR 07</div>
+      </div>
+      <footer class="status"><span><i></i> <b id="state">대기 중</b></span><span>위협 단계 <b id="level">01</b></span></footer>
+    </section>
+    <section class="controls" aria-label="조작 안내">
+      <div><kbd>↑ ↓ ← →</kbd><span>이동</span></div>
+      <div><kbd>SPACE</kbd><span>발사</span></div>
+      <div><kbd>P</kbd><span>일시정지 / 재개</span></div>
+    </section>
+    <div class="touch-controls" aria-label="터치 조작">
+      <div class="pad"><button data-key="ArrowUp" aria-label="위">↑</button><button data-key="ArrowLeft" aria-label="왼쪽">←</button><button data-key="ArrowDown" aria-label="아래">↓</button><button data-key="ArrowRight" aria-label="오른쪽">→</button></div>
+      <button data-key="Space" class="fire">발사</button><button id="pauseTouch">일시정지</button>
+    </div>
+  </main>
+  <script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('game'), ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const spriteData = {"player":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTQwIj4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImgiIHgyPSIuOSIgeTI9Ii44IiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+PHN0b3Agc3RvcC1jb2xvcj0iI2YyZmJmZiIvPjxzdG9wIG9mZnNldD0iLjM2IiBzdG9wLWNvbG9yPSIjOTFiNWNmIi8+PHN0b3Agb2Zmc2V0PSIuNTgiIHN0b3AtY29sb3I9IiM0NTY0N2YiLz48c3RvcCBvZmZzZXQ9Ii44IiBzdG9wLWNvbG9yPSIjYzNkY2VjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDE2MTdkIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0idyIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNjY4Y2E4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjMzZDViIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDI9Ii43IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2M0ZmZmZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjMzJlNWVlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTI2NGEwIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIuMyIgc3RvcC1jb2xvcj0iIzU5ZjRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI0NzdmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cGF0aCBkPSJNNDcgMTExIFE0MyAxMjggNTQgMTM5IEw1OSAxMTIgTTczIDExMSBRNzcgMTI4IDY2IDEzOSBMNjEgMTEyIiBmaWxsPSJ1cmwoI2UpIi8+CjxnIHN0cm9rZT0iIzE0MjgzZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KIDxwYXRoIGQ9Ik00OSA0MiAzMyA2OSA5IDk0IDUgMTE1IDMyIDEwNiA0OCA5OCA2MCAxMTIgNzIgOTggODggMTA2IDExNSAxMTUgMTExIDk0IDg3IDY5IDcxIDQyWiIgZmlsbD0idXJsKCN3KSIvPgogPHBhdGggZD0iTTQxIDY1IDE2IDk0IDExIDEwNSAzMyA5NiA0OCA3OSBNNzkgNjUgMTA0IDk0IDEwOSAxMDUgODcgOTYgNzIgNzkiIGZpbGw9IiM3Mjk2YWYiLz4KIDxwYXRoIGQ9Ik0xNSA5OCAzMyA4OCAzNyA4OSAzMCA5NiAxMiAxMDUgTTEwNSA5OCA4NyA4OCA4MyA4OSA5MCA5NiAxMDggMTA1IiBmaWxsPSIjNDFlM2VhIiBzdHJva2U9IiMxZDYwNzYiIHN0cm9rZS13aWR0aD0iMSIvPgogPHBhdGggZD0iTTYwIDQgNzEgMjcgNzggNjAgNzUgOTMgNjggMTE1IDUyIDExNSA0NSA5MyA0MiA2MCA0OSAyN1oiIGZpbGw9InVybCgjaCkiLz4KIDxwYXRoIGQ9Ik02MCA2IDYwIDMyIDQ5IDQzIDUxIDI3WiIgZmlsbD0iI2UzZjRmZiIgc3Ryb2tlPSJub25lIi8+CiA8cGF0aCBkPSJNNjAgMjcgUTcxIDM5IDcwIDU2IEw2NSA3MiA1NSA3MiA1MCA1NiBRNDkgMzkgNjAgMjdaIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiMyNDQ5NjUiLz4KIDxwYXRoIGQ9Ik01NyAzNSBRNTMgNDQgNTQgNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2QxZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiA8cGF0aCBkPSJNNDkgNzMgNTQgODIgNTQgMTAyIDQ5IDk1IE03MSA3MyA2NiA4MiA2NiAxMDIgNzEgOTUiIGZpbGw9IiMyOTQ5NjAiLz4KIDxwYXRoIGQ9Ik01NiA4NCA2NCA4NCA2NiAxMDYgNTQgMTA2WiIgZmlsbD0iIzc2OTZhZCIvPgogPHBhdGggZD0iTTMzIDg1IDM5IDc4IDQzIDgzIDQyIDEwNiAzNCAxMDlaIE04NyA4NSA4MSA3OCA3NyA4MyA3OCAxMDYgODYgMTA5WiIgZmlsbD0idXJsKCNoKSIvPgogPHBhdGggZD0iTTM1IDEwMiA0MSAxMDAgNDEgMTA4IDM1IDExMFogTTg1IDEwMiA3OSAxMDAgNzkgMTA4IDg1IDExMFoiIGZpbGw9IiMzOGU5ZjEiLz4KPC9nPgo8cGF0aCBkPSJNNTggMTMgNjAgOSA2MiAxMyA2MCAyM1oiIGZpbGw9IiM1NWVmZmYiLz4KPC9zdmc+Cg==","enemy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTEyIj4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgyPSIuOCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmMwOGUiLz48c3RvcCBvZmZzZXQ9Ii4zIiBzdG9wLWNvbG9yPSIjZTY2NTQ4Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzkyMzQ0YSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzNmMjAzYiIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImIiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjNhMSIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZmZhZjQyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTM0ZDM1Ii8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8ZyBzdHJva2U9IiM0MDFmMzUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiA8cGF0aCBkPSJNNDggMzQgMjggMTggOCAxMiAxNSA0MCAyOCA2MyA0NyA3MiA2MCA4NSA3MyA3MiA5MiA2MyAxMDUgNDAgMTEyIDEyIDkyIDE4IDcyIDM0WiIgZmlsbD0idXJsKCNhKSIvPgogPHBhdGggZD0iTTEyIDE4IDI4IDI2IDQ0IDQ3IDMxIDUwIDE5IDM2WiBNMTA4IDE4IDkyIDI2IDc2IDQ3IDg5IDUwIDEwMSAzNloiIGZpbGw9IiNhOTQ2NGMiLz4KIDxwYXRoIGQ9Ik0xNyAyNCAyNyAyOSAzNSA0MCAyNyAzN1ogTTEwMyAyNCA5MyAyOSA4NSA0MCA5MyAzN1oiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzljNDk0MSIvPgogPHBhdGggZD0iTTYwIDE5IDc0IDM0IDc5IDU0IDczIDc2IDYwIDEwMiA0NyA3NiA0MSA1NCA0NiAzNFoiIGZpbGw9InVybCgjYSkiLz4KIDxwYXRoIGQ9Ik02MCAzNyBRNzAgNDYgNzAgNjAgTDYwIDgwIDUwIDYwIFE1MCA0NiA2MCAzN1oiIGZpbGw9InVybCgjYikiLz4KIDxwYXRoIGQ9Ik01NCA1NiBRNTUgNDggNTkgNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjFiMSIvPgogPHBhdGggZD0iTTI3IDQ5IDM1IDUyIDQyIDY4IDMzIDY1WiBNOTMgNDkgODUgNTIgNzggNjggODcgNjVaIiBmaWxsPSIjNjQyODNlIi8+CiA8cGF0aCBkPSJNNTIgMjggNTUgMTYgNjUgMTYgNjggMjhaIiBmaWxsPSIjNjYzMDQ2Ii8+CjwvZz4KPC9zdmc+Cg==","boss":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjI0Ij4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImFybW9yIiB4Mj0iLjgiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZkNmExIi8+PHN0b3Agb2Zmc2V0PSIuMjMiIHN0b3AtY29sb3I9IiNiZDUzNjAiLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzc2MzE0ZCIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjZDI1ZDVjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDEyMTNmIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iZWRnZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZDQ2YzY1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTQyNDQyIi8+PC9saW5lYXJHcmFkaWVudD4KIDxyYWRpYWxHcmFkaWVudCBpZD0iY29yZSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjZjMCIvPjxzdG9wIG9mZnNldD0iLjM2IiBzdG9wLWNvbG9yPSIjZmZiNTNlIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZhNTAzNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdhMjYzNyIvPjwvcmFkaWFsR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImpldCIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmY3MDJjIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjZmZkOTc2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmMWJhIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8ZyBmaWxsPSJ1cmwoI2pldCkiPjxwYXRoIGQ9Ik0zMyA0OSBRMjggMjIgMzkgNCBRNTEgMjUgNDcgNDlaIi8+PHBhdGggZD0iTTE5MyA0OSBRMTg5IDI1IDIwMSA0IFEyMTIgMjIgMjA3IDQ5WiIvPjwvZz4KPGcgc3Ryb2tlPSIjNDIyMTM5IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPHBhdGggZD0iTTkxIDUzIDY1IDMwIDMwIDI1IDkgNDAgMTYgOTQgMzkgMTM3IDgwIDE1NyAxMDAgMTQ0IDEyMCAxNzAgMTQwIDE0NCAxNjAgMTU3IDIwMSAxMzcgMjI0IDk0IDIzMSA0MCAyMTAgMjUgMTc1IDMwIDE0OSA1M1oiIGZpbGw9InVybCgjYXJtb3IpIi8+CiA8cGF0aCBkPSJNMTMgNDcgMzQgMzggNjEgNDcgNzkgNzUgNjAgODMgMzIgNjlaIE0yMjcgNDcgMjA2IDM4IDE3OSA0NyAxNjEgNzUgMTgwIDgzIDIwOCA2OVoiIGZpbGw9InVybCgjZWRnZSkiLz4KIDxwYXRoIGQ9Ik0yMiA3NyA0MiA5MSA2OSAxMDEgODIgMTI5IDUxIDExOCAzNSAxMDNaIE0yMTggNzcgMTk4IDkxIDE3MSAxMDEgMTU4IDEyOSAxODkgMTE4IDIwNSAxMDNaIiBmaWxsPSIjODEzMzRhIi8+CiA8cGF0aCBkPSJNMjYgNTIgNDMgNDggNjAgNTYgNjkgNjggNDMgNjJaIE0yMTQgNTIgMTk3IDQ4IDE4MCA1NiAxNzEgNjggMTk3IDYyWiIgZmlsbD0idXJsKCNjb3JlKSIvPgogPHBhdGggZD0iTTMwIDgyIDQzIDkxIDUxIDEwOSAzOCAxMDFaIE0yMTAgODIgMTk3IDkxIDE4OSAxMDkgMjAyIDEwMVoiIGZpbGw9IiNmZjllNDgiLz4KIDxwYXRoIGQ9Ik04NSA1OCA5OSAzNyAxMjAgMjcgMTQxIDM3IDE1NSA1OCAxNjQgMTEyIDE0OSAxNTggMTIwIDIxMiA5MSAxNTggNzYgMTEyWiIgZmlsbD0idXJsKCNhcm1vcikiLz4KIDxwYXRoIGQ9Ik05MiA3NSAxMDMgNTUgMTIwIDQ2IDEzNyA1NSAxNDggNzUgMTQ1IDExNiAxMjAgMTQ3IDk1IDExNloiIGZpbGw9IiM1NDI1M2QiLz4KIDxwYXRoIGQ9Ik0xMDAgNzcgMTEwIDYyIDEyMCA1NyAxMzAgNjIgMTQwIDc3IDEzNiAxMDUgMTIwIDEyOCAxMDQgMTA1WiIgZmlsbD0idXJsKCNjb3JlKSIvPgogPHBhdGggZD0iTTExMSAxNDMgMTIwIDE1MyAxMjkgMTQzIDEzMiAxNjYgMTIwIDE5NCAxMDggMTY2WiIgZmlsbD0idXJsKCNlZGdlKSIvPgogPHBhdGggZD0iTTcyIDg2IDg0IDkyIDkzIDEyOCA4MyAxMzYgNzAgMTE1WiBNMTY4IDg2IDE1NiA5MiAxNDcgMTI4IDE1NyAxMzYgMTcwIDExNVoiIGZpbGw9InVybCgjYXJtb3IpIi8+CjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkMTkzIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNMzcgMzMgNjAgMzggNzggNTYgTTIwMyAzMyAxODAgMzggMTYyIDU2Ii8+PHBhdGggZD0iTTEwNSA3NyAxMTIgNjggMTE5IDY1IE0xMTAgMTU0IDExOSAxNzkiLz48L2c+Cjwvc3ZnPgo="};
+  const images = {};
+  for (const name of ['player', 'enemy', 'boss']) {
+    images[name] = new Image();
+    images[name].src = spriteData[name];
+  }
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const keys = new Set();
+  let mode = 'ready', score = 0, best = 0, lives = 3, elapsed = 0;
+  let enemies = [], shots = [], particles = [], stars = [], planets = [], items = [];
+  let boss = null, bossArrived = false, alertTime = 0, spawnIn = 0, fireIn = 0;
+  let player = {x: W / 2, y: H - 68, grace: 0};
+  let last = 0, soundOn = true, musicOn = true, audioCtx, musicBus, musicNoise;
+  let nextBeat = 0, beat = 0;
+  try { best = Math.max(0, Number(localStorage.getItem('orbital-drift-best')) || 0); } catch (_) {}
+  for (let i = 0; i < 155; i++) {
+    const depth = rand(.2, 1);
+    stars.push({x: rand(0, W), y: rand(0, H), depth, size: rand(.6, 2) * depth});
+  }
+  // Paint each planet once so the background stays inexpensive to draw.
+  function planetArt() {
+    const art = document.createElement('canvas');
+    art.width = art.height = 320;
+    const p = art.getContext('2d'), hue = Math.floor(rand(0, 360));
+    const color = (s, l, a = 1) => 'hsla(' + hue + ',' + s + '%,' + l + '%,' + a + ')';
+    const ring = Math.random() < .45;
+    function rings(front) {
+      p.save(); p.translate(160,160); p.rotate(-.34);
+      p.strokeStyle = color(45,72,.55); p.lineWidth = 9;
+      p.beginPath(); p.ellipse(0,0,148,38,0,front ? 0 : Math.PI,front ? Math.PI : Math.PI*2); p.stroke();
+      p.strokeStyle = color(55,84,.45); p.lineWidth = 2;
+      p.beginPath(); p.ellipse(0,0,157,43,0,front ? 0 : Math.PI,front ? Math.PI : Math.PI*2); p.stroke();
+      p.restore();
+    }
+    if (ring) rings(false);
+    p.save(); p.beginPath(); p.arc(160,160,94,0,Math.PI*2); p.clip();
+    const base = p.createRadialGradient(122,110,3,160,160,130);
+    base.addColorStop(0,color(62,73)); base.addColorStop(.55,color(52,44)); base.addColorStop(1,color(54,15));
+    p.fillStyle = base; p.fillRect(60,60,200,200);
+    for (let i = 0; i < 27; i++) {
+      const y = rand(65,255), bend = rand(-22,22);
+      p.strokeStyle = color(rand(25,65),rand(28,72),rand(.12,.38));
+      p.lineWidth = rand(2,10); p.beginPath(); p.moveTo(55,y);
+      p.bezierCurveTo(110,y+bend,190,y-bend,265,y+6); p.stroke();
+    }
+    const shade = p.createRadialGradient(125,112,25,147,145,119);
+    shade.addColorStop(0,'#0000'); shade.addColorStop(.6,'#05081718'); shade.addColorStop(1,'#02040de8');
+    p.fillStyle = shade; p.fillRect(60,60,200,200); p.restore();
+    if (ring) rings(true);
+    return art;
+  }
+  function makePlanet(y) {
+    return {x:rand(35,W-35), y, size:rand(65,190), speed:rand(3,9), art:planetArt()};
+  }
+  for (let i = 0; i < 4; i++) planets.push(makePlanet(rand(0,H)));
+  const format = n => String(Math.floor(n)).padStart(6, '0');
+  function hud() {
+    $('score').textContent = format(score);
+    $('best').textContent = format(best);
+    $('hearts').textContent = Array.from({length: Math.max(3,lives)}, (_, i) => i < lives ? '♥' : '♡').join(' ');
+    $('hearts').setAttribute('aria-label', '생명 ' + lives + '개');
+    $('level').textContent = String(1 + Math.floor(elapsed / 20)).padStart(2, '0');
+  }
+  function record() {
+    if (score <= best) return;
+    best = score;
+    try { localStorage.setItem('orbital-drift-best', String(best)); } catch (_) {}
+  }
+  function overlay(title, message, button, eyebrow) {
+    $('title').textContent = title;
+    $('message').textContent = message;
+    $('action').textContent = button;
+    $('eyebrow').textContent = eyebrow;
+    $('overlay').hidden = false;
+  }
+  function setMode(next) {
+    mode = next;
+    $('state').textContent = {ready:'대기 중', playing:'비행 중', paused:'일시정지', over:'작전 종료'}[mode];
+    $('overlay').hidden = mode === 'playing';
+    $('pauseTouch').textContent = mode === 'paused' ? '재개' : '일시정지';
+    keys.clear();
+    syncMusic();
+  }
+  function start() {
+    unlockAudio();
+    score = 0; lives = 3; elapsed = 0;
+    enemies = []; shots = []; particles = []; items = [];
+    boss = null; bossArrived = false; alertTime = 0;
+    $('sector').textContent = 'SECTOR 07';
+    player = {x: W / 2, y: H - 68, grace: 0};
+    spawnIn = .45; fireIn = 0;
+    setMode('playing'); hud();
+  }
+  function pause() {
+    if (mode === 'playing') {
+      setMode('paused');
+      overlay('일시정지', '준비되면 비행을 재개하세요.', '계속하기', 'FLIGHT PAUSED');
+    } else if (mode === 'paused') setMode('playing');
+  }
+  function gameOver() {
+    record(); hud(); setMode('over');
+    overlay('작전 종료', '최종 점수 ' + format(score) + ' · 다시 출격할 수 있습니다.', '다시 출격', 'MISSION ENDED');
+  }
+  $('action').addEventListener('click', () => mode === 'paused' ? pause() : start());
+  function unlockAudio() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audioCtx) {
+        audioCtx = new Audio();
+        musicBus = audioCtx.createGain(); musicBus.gain.value = 0;
+        musicBus.connect(audioCtx.destination);
+        musicNoise = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+        const data = musicNoise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random()*2-1;
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      syncMusic();
+    } catch (_) {}
+  }
+  function syncMusic() {
+    if (!audioCtx || !musicBus) return;
+    const t = audioCtx.currentTime, active = mode === 'playing' && musicOn;
+    musicBus.gain.cancelScheduledValues(t);
+    musicBus.gain.setTargetAtTime(active ? .25 : 0, t, .018);
+    nextBeat = active ? t + .04 : 0;
+  }
+  const note = midi => 440 * Math.pow(2,(midi-69)/12);
+  function synth(t, freq, duration, volume, type, endFreq = freq) {
+    const a = audioCtx, osc = a.createOscillator(), env = a.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(endFreq,t+duration);
+    env.gain.setValueAtTime(.0001,t);
+    env.gain.exponentialRampToValueAtTime(volume,t+.008);
+    env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(env); env.connect(musicBus); osc.start(t); osc.stop(t+duration+.01);
+    osc.onended = () => { osc.disconnect(); env.disconnect(); };
+  }
+  function percussion(t, duration, volume, frequency) {
+    const a = audioCtx, src = a.createBufferSource(), filter = a.createBiquadFilter(), env = a.createGain();
+    src.buffer = musicNoise; filter.type = 'highpass'; filter.frequency.value = frequency;
+    env.gain.setValueAtTime(volume,t); env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    src.connect(filter); filter.connect(env); env.connect(musicBus);
+    src.start(t,Math.random()*.5,duration);
+    src.onended = () => { src.disconnect(); filter.disconnect(); env.disconnect(); };
+  }
+  function musicStep() {
+    if (!musicOn || mode !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    if (!nextBeat || nextBeat < now) nextBeat = now + .03;
+    const stepTime = 60 / (132 + Math.min(24,Math.floor(elapsed/20)*2)) / 4;
+    const roots = [38,34,41,36]; // D minor, B flat, F, C
+    const arp = [0,7,12,15,12,7,19,12];
+    while (nextBeat < now + .12) {
+      const step = beat % 16, root = roots[Math.floor(beat/16)%4], t = nextBeat;
+      if (step%4 === 0) synth(t,135,.16,.65,'sine',42);
+      if (step === 4 || step === 12) percussion(t,.13,.34,1100);
+      if (step%2 === 0) {
+        synth(t,note(root + (step === 14 ? 7 : 0)),step%4 === 0 ? .18 : .11,.25,'triangle');
+        percussion(t,.045,.12,6500);
+        synth(t,note(root+24+arp[Math.floor(step/2)]),.12,.13,'sine');
+      }
+      if (boss && step%4 === 3) synth(t,note(root+19),.09,.1,'triangle');
+      beat++; nextBeat += stepTime;
+    }
+  }
+  function tone(type) {
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+    const a = audioCtx, t = a.currentTime;
+    const gain = a.createGain();
+    gain.connect(a.destination);
+    const duration = type === 'shot' ? .2 : type === 'collect' ? .3 : type === 'hit' ? .34 : .42;
+    gain.gain.setValueAtTime(.0001, t);
+    gain.gain.exponentialRampToValueAtTime(type === 'shot' ? .035 : .065, t + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+    const osc = a.createOscillator();
+    osc.type = type === 'shot' || type === 'collect' ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(type === 'shot' ? 1050 : type === 'collect' ? 520 : type === 'hit' ? 165 : 115, t);
+    osc.frequency.exponentialRampToValueAtTime(type === 'shot' ? 520 : type === 'collect' ? 1040 : 48, t + duration);
+    osc.connect(gain); osc.start(t); osc.stop(t + duration);
+    osc.onended = () => { osc.disconnect(); };
+    if (type === 'boom') {
+      const buffer = a.createBuffer(1, Math.ceil(a.sampleRate * duration), a.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const noise = a.createBufferSource(), filter = a.createBiquadFilter();
+      noise.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = 850;
+      noise.connect(filter); filter.connect(gain); noise.start(t);
+      noise.onended = () => { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
+    } else osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+  }
+  $('sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('sound').textContent = soundOn ? '♪ 효과음 켜짐' : '♪ 효과음 꺼짐';
+    $('sound').setAttribute('aria-pressed', String(soundOn));
+    if (soundOn) unlockAudio();
+  });
+  $('music').addEventListener('click', () => {
+    musicOn = !musicOn;
+    $('music').textContent = musicOn ? '♫ 음악 켜짐' : '♫ 음악 꺼짐';
+    $('music').setAttribute('aria-pressed', String(musicOn));
+    if (musicOn) unlockAudio();
+    syncMusic();
+  });
+  const allowed = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
+  window.addEventListener('keydown', e => {
+    if (e.code === 'KeyP' && !e.repeat) { e.preventDefault(); pause(); return; }
+    if (!allowed.has(e.code) || mode !== 'playing') return;
+    e.preventDefault(); keys.add(e.code);
+  });
+  window.addEventListener('keyup', e => keys.delete(e.code));
+  window.addEventListener('blur', () => { keys.clear(); if (mode === 'playing') pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && mode === 'playing') pause();
+  });
+  document.querySelectorAll('[data-key]').forEach(button => {
+    const key = button.dataset.key;
+    button.addEventListener('pointerdown', e => {
+      e.preventDefault(); button.setPointerCapture(e.pointerId);
+      if (mode === 'playing') keys.add(key);
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture'])
+      button.addEventListener(event, () => keys.delete(key));
+  });
+  $('pauseTouch').addEventListener('click', pause);
+  function burst(x, y, hit = false) {
+    for (let i = 0; i < 38; i++) {
+      const angle = rand(0, Math.PI * 2), speed = rand(35, 155);
+      particles.push({x, y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed,
+        life:.5, size:rand(2, 7), color:(hit ? ['#ff526c','#ffad59','#fff0c0'] : ['#ff593e','#ff9c32','#ffe16b'])[Math.floor(rand(0,3))]});
+    }
+  }
+  function spawn() {
+    enemies.push({x:rand(35,W-35), y:-35, phase:rand(0,6.28), age:0, speed:rand(.88,1.13)});
+  }
+  function arriveBoss() {
+    bossArrived = true;
+    boss = {x:W/2, y:-110, hp:20, age:0, flash:0};
+    alertTime = 2.5;
+    $('sector').textContent = 'BOSS CONTACT';
+  }
+  function defeatBoss() {
+    const {x,y} = boss;
+    for (let i = 0; i < 6; i++) burst(x + rand(-65,65),y + rand(-60,60));
+    items.push({x,y,phase:0});
+    boss = null; score += 1000; record(); tone('boom');
+    alertTime = 2;
+    $('sector').textContent = 'LIFE ITEM DROPPED';
+  }
+  function loseLife() {
+    if (lives <= 0) return;
+    lives--; tone('hit'); hud();
+    if (!lives) gameOver();
+  }
+  function update(dt) {
+    elapsed += dt;
+    const level = Math.min(18, Math.floor(elapsed / 20));
+    let dx = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
+    let dy = Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp'));
+    const norm = Math.hypot(dx,dy) || 1;
+    player.x = clamp(player.x + dx / norm * 360 * dt, 27, W - 27);
+    player.y = clamp(player.y + dy / norm * 360 * dt, 36, H - 38);
+    player.grace = Math.max(0, player.grace - dt);
+    fireIn -= dt;
+    if (keys.has('Space') && fireIn <= 0) {
+      shots.push({x:player.x, y:player.y-30});
+      fireIn = .22; tone('shot');
+    }
+    spawnIn -= dt;
+    if (spawnIn <= 0) {
+      spawn(); spawnIn = rand(.78,1.18) * Math.max(.24, 1 - level * .052);
+    }
+    for (const s of shots) s.y -= 620 * dt;
+    for (const e of enemies) {
+      e.age += dt; e.y += (105 + level * 13) * e.speed * dt;
+      e.x = clamp(e.x + Math.sin(e.age * 2 + e.phase) * 32 * dt, 30, W-30);
+    }
+    if (boss) {
+      boss.age += dt;
+      boss.y = Math.min(125, boss.y + 90*dt);
+      boss.x = W/2 + Math.sin(boss.age*.85) * (W/2-115);
+      boss.flash = Math.max(0,boss.flash-dt);
+    }
+    for (const s of shots) {
+      if (boss && Math.abs(s.x-boss.x) < 85 && Math.abs(s.y-boss.y) < 78) {
+        s.dead = true; boss.hp--; boss.flash = .09;
+        if (boss.hp <= 0) defeatBoss();
+        continue;
+      }
+      for (const e of enemies) {
+        if (!e.dead && Math.abs(s.x-e.x) < 25 && Math.abs(s.y-e.y) < 24) {
+          e.dead = true; s.dead = true;
+          score += 100; record(); burst(e.x,e.y); tone('boom'); hud(); break;
+        }
+      }
+    }
+    if (score > 500 && !bossArrived) arriveBoss();
+    if (boss && !player.grace && Math.abs(boss.x-player.x) < 92 && Math.abs(boss.y-player.y) < 90) {
+      player.grace = 1.5; burst(player.x,player.y,true); loseLife();
+    }
+    for (const e of enemies) {
+      if (e.dead) continue;
+      if (e.y > H + 20) {
+        e.dead = true; loseLife();
+      } else if (!player.grace && Math.abs(e.x-player.x) < 34 && Math.abs(e.y-player.y) < 37) {
+        e.dead = true; player.grace = 1.5; burst(player.x,player.y,true); loseLife();
+      }
+      if (mode !== 'playing') break;
+    }
+    for (const item of items) {
+      item.phase += dt*3; item.y += 65*dt;
+      if (mode === 'playing' && Math.abs(item.x-player.x) < 36 && Math.abs(item.y-player.y) < 42) {
+        item.dead = true; lives++; tone('collect'); hud();
+        alertTime = 2; $('sector').textContent = 'LIFE +1';
+      }
+    }
+    items = items.filter(item => !item.dead && item.y < H+20);
+    alertTime = Math.max(0,alertTime-dt);
+    if (!alertTime) $('sector').textContent = boss ? 'BOSS CONTACT' : 'SECTOR 07';
+    shots = shots.filter(s => !s.dead && s.y > -20);
+    enemies = enemies.filter(e => !e.dead);
+    for (const p of particles) { p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; }
+    particles = particles.filter(p => p.life > 0);
+    hud();
+  }
+  function sprite(name, x, y, w, h) {
+    const image = images[name];
+    if (image.complete && image.naturalWidth) ctx.drawImage(image, x-w/2, y-h/2, w, h);
+  }
+  function draw() {
+    ctx.fillStyle = '#030610'; ctx.fillRect(0,0,W,H);
+    const glow = ctx.createRadialGradient(W*.5,H*.75,20,W*.5,H*.75,490);
+    glow.addColorStop(0,'#10243b'); glow.addColorStop(1,'#030610');
+    ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha = .66;
+    for (const p of planets) ctx.drawImage(p.art,p.x-p.size/2,p.y-p.size/2,p.size,p.size);
+    ctx.globalAlpha = 1;
+    for (const s of stars) {
+      ctx.globalAlpha = .3 + s.depth * .7;
+      ctx.fillStyle = s.depth > .7 ? '#bdeeff' : '#768aaf';
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.size,0,Math.PI*2); ctx.fill();
+      if (s.depth > .88) {
+        ctx.globalAlpha = .18; ctx.fillRect(s.x-.5,s.y-3,1,7);
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const s of shots) {
+      ctx.save(); ctx.shadowColor = '#54f4ff'; ctx.shadowBlur = 15;
+      ctx.fillStyle = '#8ffaff'; ctx.fillRect(s.x-2,s.y-12,4,18);
+      ctx.restore();
+    }
+    for (const e of enemies) sprite('enemy',e.x,e.y,66,62);
+    if (boss) {
+      ctx.save();
+      ctx.shadowColor = boss.flash ? '#fff3ba' : '#ff6849';
+      ctx.shadowBlur = boss.flash ? 25 : 12;
+      sprite('boss',boss.x,boss.y,198,186);
+      ctx.restore();
+    }
+    for (const item of items) {
+      ctx.save(); ctx.translate(item.x,item.y);
+      const pulse = 1 + Math.sin(item.phase)*.08; ctx.scale(pulse,pulse);
+      ctx.shadowColor = '#63ffb0'; ctx.shadowBlur = 18;
+      ctx.fillStyle = '#153e3c'; ctx.strokeStyle = '#76ffc2'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0,0,17,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a0ffd2'; ctx.fillRect(-4,-11,8,22); ctx.fillRect(-11,-4,22,8);
+      ctx.restore();
+    }
+    if (mode !== 'playing' || !player.grace || Math.floor(player.grace*12)%2 === 0)
+      sprite('player',player.x,player.y,65,76);
+    for (const p of particles) {
+      ctx.globalAlpha = clamp(p.life/.5,0,1); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(.1,p.size*p.life/.5),0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (boss) {
+      const width = 260, x = (W-width)/2;
+      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 12px monospace';
+      ctx.fillStyle = '#ffc4a4'; ctx.fillText('BOSS  ' + boss.hp + ' / 20',W/2,17);
+      ctx.fillStyle = '#321c2d'; ctx.fillRect(x,24,width,7);
+      ctx.fillStyle = '#ff6856'; ctx.fillRect(x,24,width*boss.hp/20,7);
+      ctx.restore();
+    }
+    if (alertTime > 0) {
+      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 22px monospace';
+      ctx.globalAlpha = Math.min(1,alertTime*2);
+      ctx.fillStyle = boss ? '#ff9b78' : '#88ffbe';
+      ctx.fillText(boss ? 'WARNING · BOSS INBOUND' : $('sector').textContent,W/2,H*.43);
+      ctx.restore();
+    }
+  }
+  function frame(now) {
+    const dt = last ? Math.min(.04, (now-last)/1000) : 0; last = now;
+    if (mode !== 'paused' && mode !== 'over') {
+      for (const s of stars) {
+        s.y += (18 + s.depth*65)*dt;
+        if (s.y > H+4) { s.y = -4; s.x = rand(0,W); }
+      }
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i]; p.y += p.speed*dt;
+        if (p.y > H + p.size/2) planets[i] = makePlanet(-p.size/2);
+      }
+    }
+    if (mode === 'playing') update(dt);
+    musicStep();
+    draw(); requestAnimationFrame(frame);
+  }
+  hud(); requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
